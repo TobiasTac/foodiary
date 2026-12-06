@@ -6,7 +6,8 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev:email": "email dev --dir src/infra/emails/templates"
   },
   "keywords": [],
   "author": "",
@@ -14,8 +15,11 @@
   "packageManager": "pnpm@10.11.1",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@react-email/ui": "^6.11.19",
     "@types/aws-lambda": "^8.10.162",
     "@types/node": "^26.1.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "esbuild-plugin-tsc": "^0.6.0",
     "eslint": "^10.8.0",
     "globals": "^17.8.0",
@@ -27,6 +31,9 @@
     "@aws-sdk/client-dynamodb": "^3.1164.0",
     "@aws-sdk/lib-dynamodb": "^3.1164.0",
     "ksuid": "^3.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.19",
     "reflect-metadata": "^0.2.2",
     "zod": "^4.4.3"
   }
