@@ -51,3 +51,12 @@ preTokenGeneration:
         lambdaVersion: V2_0
         existing: true
         forceDeploy: true
+
+customMessageTrigger:
+  handler: src/main/functions/auth/cognito/customMessageTrigger.handler
+  events:
+    - cognitoUserPool:
+        pool: ${self:custom.cognito.PoolName}
+        trigger: CustomMessage
+        existing: true
+        forceDeploy: true
