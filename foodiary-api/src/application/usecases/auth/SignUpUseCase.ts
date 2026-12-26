@@ -62,16 +62,18 @@ export class SignUpUseCase {
 
       account.externalId = externalId;
 
+      const {
+        accessToken,
+        refreshToken,
+      } = await this.authGateway.signIn({ email, password });
+
+      // The transaction must be the last step: it has no compensation, so
+      // nothing that can fail should run after it.
       await this.signUpUow.run({
         account,
         goal,
         profile,
       });
-
-      const {
-        accessToken,
-        refreshToken,
-      } = await this.authGateway.signIn({ email, password });
 
       return {
         accessToken,
