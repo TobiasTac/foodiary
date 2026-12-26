@@ -15,8 +15,12 @@ export const signUpSchema = z.object({
       .transform(date => new Date(date)),
     gender: z.enum(Profile.Gender),
     goal: z.enum(Profile.Goal),
-    height: z.number(),
-    weight: z.number(),
+    height: z.number('"height" should be a number')
+      .min(50, '"height" should be at least 50 cm')
+      .max(300, '"height" should be at most 300 cm'),
+    weight: z.number('"weight" should be a number')
+      .min(20, '"weight" should be at least 20 kg')
+      .max(500, '"weight" should be at most 500 kg'),
     activityLevel: z.enum(Profile.ActivityLevel),
   }),
 });
