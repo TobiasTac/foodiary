@@ -12,7 +12,8 @@ export const signUpSchema = z.object({
   profile: z.object({
     name: z.string().min(1, '"name" is required'),
     birthDate: z.iso.date('"birthDate" should be a valid date (YYYY-MM-DD)')
-      .transform(date => new Date(date)),
+      .transform(date => new Date(date))
+      .refine(date => date <= new Date(), '"birthDate" should not be in the future'),
     gender: z.enum(Profile.Gender),
     goal: z.enum(Profile.Goal),
     height: z.number('"height" should be a number')
