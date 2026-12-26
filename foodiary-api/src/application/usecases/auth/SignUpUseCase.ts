@@ -7,6 +7,7 @@ import { AccountRepository } from '@infra/database/dynamo/repositories/AccountRe
 import { SignUpUnitOfWork } from '@infra/database/dynamo/uow/SignUpUnitOfWork';
 import { AuthGateway } from '@infra/gateways/AuthGateway';
 import { Injectable } from '@kernel/decorator/Injectable';
+import { Saga } from '@shared/saga/Saga';
 
 @Injectable()
 export class SignUpUseCase {
@@ -14,6 +15,7 @@ export class SignUpUseCase {
     private readonly authGateway: AuthGateway,
     private readonly accountRepository: AccountRepository,
     private readonly signUpUow: SignUpUnitOfWork,
+    private readonly saga: Saga,
   ) {}
 
   async execute({
@@ -23,56 +25,59 @@ export class SignUpUseCase {
     },
     profile: profileInfo,
   }: SignUpUseCase.Input): Promise<SignUpUseCase.Output> {
-    const emailAlreadyInUse = await this.accountRepository.findByEmail(email);
+    return this.saga.run(async () => {
+      const emailAlreadyInUse = await this.accountRepository.findByEmail(email);
 
-    if(emailAlreadyInUse) {
-      throw new EmailAlreadyInUse();
-    }
+      if(emailAlreadyInUse) {
+        throw new EmailAlreadyInUse();
+      }
 
-    const account = new Account({ email });
-    const profile = new Profile({
-      ...profileInfo,
-      accountId: account.id,
+      const account = new Account({ email });
+      const profile = new Profile({
+        ...profileInfo,
+        accountId: account.id,
+      });
+
+      const {
+        calories,
+        proteins,
+        carbohydrates,
+        fats,
+      } = GoalCalculator.calculate(profile);
+
+      const goal = new Goal({
+        accountId: account.id,
+        calories,
+        proteins,
+        carbohydrates,
+        fats,
+      });
+
+      const { externalId } = await this.authGateway.signUp({
+        email,
+        password,
+        internalId: account.id,
+      });
+      this.saga.addCompensation(() => this.authGateway.deleteUser({ externalId }));
+
+      account.externalId = externalId;
+
+      await this.signUpUow.run({
+        account,
+        goal,
+        profile,
+      });
+
+      const {
+        accessToken,
+        refreshToken,
+      } = await this.authGateway.signIn({ email, password });
+
+      return {
+        accessToken,
+        refreshToken,
+      };
     });
-
-    const {
-      calories,
-      proteins,
-      carbohydrates,
-      fats,
-    } = GoalCalculator.calculate(profile);
-
-    const goal = new Goal({
-      accountId: account.id,
-      calories,
-      proteins,
-      carbohydrates,
-      fats,
-    });
-
-    const { externalId } = await this.authGateway.signUp({
-      email,
-      password,
-      internalId: account.id,
-    });
-
-    account.externalId = externalId;
-
-    await this.signUpUow.run({
-      account,
-      goal,
-      profile,
-    });
-
-    const {
-      accessToken,
-      refreshToken,
-    } = await this.authGateway.signIn({ email, password });
-
-    return {
-      accessToken,
-      refreshToken,
-    };
   }
 }
 
