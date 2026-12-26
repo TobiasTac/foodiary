@@ -8,5 +8,5 @@ statements:
       - !Sub '${MainTable.Arn}/index/*'
   - Effect: Allow
     Action:
-      - cognitoidp:AdminDeleteUser
+      - cognito-idp:AdminDeleteUser
     Resource: !GetAtt UserPool.Arn
