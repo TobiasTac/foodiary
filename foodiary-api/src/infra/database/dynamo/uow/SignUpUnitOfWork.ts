@@ -18,11 +18,11 @@ export class SignUpUnitOfWork extends UnitOfWork {
   }
 
   async run({ account, profile, goal }: SignUpUnitOfWork.RunParams) {
-    this.addPut(this.accountRepository.getPutCommandInput(account));
-    this.addPut(this.profileRepository.getPutCommandInput(profile));
-    this.addPut(this.goalRepository.getPutCommandInput(goal));
-
-    await this.commit();
+    await this.transaction(({ addPut }) => {
+      addPut(this.accountRepository.getPutCommandInput(account));
+      addPut(this.profileRepository.getPutCommandInput(profile));
+      addPut(this.goalRepository.getPutCommandInput(goal));
+    });
   }
 }
 
