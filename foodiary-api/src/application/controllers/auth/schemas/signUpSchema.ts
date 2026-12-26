@@ -14,6 +14,7 @@ export const signUpSchema = z.object({
     birthDate: z.iso.date('"birthDate" should be a valid date (YYYY-MM-DD)')
       .transform(date => new Date(date)),
     gender: z.enum(Profile.Gender),
+    goal: z.enum(Profile.Goal),
     height: z.number(),
     weight: z.number(),
     activityLevel: z.enum(Profile.ActivityLevel),
