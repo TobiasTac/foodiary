@@ -74,10 +74,10 @@ export class GoalCalculator {
     }
 
     if (goal === Profile.Goal.GAIN) {
-      return Math.round(tdee + 300);
+      return Math.round(tdee + 350);
     }
 
-    return Math.round(tdee - 300);
+    return Math.round(tdee - 350);
   }
 
   private static calcAge(birthDate: Date): number {
