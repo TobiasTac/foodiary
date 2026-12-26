@@ -1,4 +1,5 @@
 import {
+  AdminDeleteUserCommand,
   ConfirmForgotPasswordCommand,
   ForgotPasswordCommand,
   GetTokensFromRefreshTokenCommand,
@@ -45,7 +46,7 @@ export class AuthGateway {
     password,
     internalId,
   }: AuthGateway.SignUpParams): Promise<AuthGateway.SignUpResult> {
-    
+
     const command = new SignUpCommand({
       ClientId: this.appConfig.auth.cognito.client.id,
       Username: email,
@@ -116,9 +117,20 @@ export class AuthGateway {
     await cognitoClient.send(command);
   }
 
+  async deleteUser({
+    externalId,
+  }: AuthGateway.DeleteUserParams) {
+    const command = new AdminDeleteUserCommand({
+      UserPoolId: this.appConfig.auth.cognito.pool.id,
+      Username: externalId,
+    });
+
+    await cognitoClient.send(command);
+  }
+
   private getSecretHash(email: string): string {
     const { id, secret } = this.appConfig.auth.cognito.client;
-    
+
     return createHmac('SHA256', secret)
       .update(`${email}${id}`)
       .digest('base64');
@@ -163,5 +175,9 @@ export namespace AuthGateway {
     email: string,
     confirmationCode: string,
     password: string,
+  }
+
+  export type DeleteUserParams = {
+    externalId: string,
   }
 }
