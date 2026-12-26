@@ -59,9 +59,7 @@ export class GoalCalculator {
     activityLevel,
     goal,
   }: Profile): number {
-    const today = new Date();
-    const birthYear = birthDate.getFullYear();
-    const age = today.getFullYear() - birthYear;
+    const age = this.calcAge(birthDate);
 
     // Basal Metabolic Rate
     const bmr =
@@ -80,6 +78,18 @@ export class GoalCalculator {
     }
 
     return Math.round(tdee - 300);
+  }
+
+  private static calcAge(birthDate: Date): number {
+    // birthDate is parsed as UTC midnight, so compare using UTC fields
+    const today = new Date();
+    const yearsDiff = today.getUTCFullYear() - birthDate.getUTCFullYear();
+    const monthDiff = today.getUTCMonth() - birthDate.getUTCMonth();
+    const dayDiff = today.getUTCDate() - birthDate.getUTCDate();
+
+    const isBeforeBirthday = monthDiff < 0 || (monthDiff === 0 && dayDiff < 0);
+
+    return isBeforeBirthday ? yearsDiff - 1 : yearsDiff;
   }
 }
 
