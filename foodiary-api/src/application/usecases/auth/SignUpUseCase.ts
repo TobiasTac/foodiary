@@ -25,7 +25,7 @@ export class SignUpUseCase {
     },
     profile: profileInfo,
   }: SignUpUseCase.Input): Promise<SignUpUseCase.Output> {
-    return this.saga.run(async () => {
+    return this.saga.run(async ({ addCompensation }) => {
       const emailAlreadyInUse = await this.accountRepository.findByEmail(email);
 
       if(emailAlreadyInUse) {
@@ -58,7 +58,7 @@ export class SignUpUseCase {
         password,
         internalId: account.id,
       });
-      this.saga.addCompensation(() => this.authGateway.deleteUser({ externalId }));
+      addCompensation(() => this.authGateway.deleteUser({ externalId }));
 
       account.externalId = externalId;
 

@@ -1,27 +1,26 @@
 import { Injectable } from '@kernel/decorator/Injectable';
 
-type CompensationFn = () => Promise<void>
-
 @Injectable()
 export class Saga {
-  private compensations: (CompensationFn)[] = [];
+  // Compensations live in the scope of each run: this instance is reused
+  // between requests while the Lambda is warm, so it must stay stateless.
+  async run<TResult>(fn: (context: Saga.Context) => Promise<TResult>): Promise<TResult> {
+    const compensations: Saga.CompensationFn[] = [];
 
-  addCompensation(fn: CompensationFn) {
-    this.compensations.unshift(fn);
-  }
-
-  async run<TResult>(fn: () => Promise<TResult>) {
     try {
-      return await fn();
+      return await fn({
+        addCompensation: compensation => {
+          compensations.unshift(compensation);
+        },
+      });
     } catch (error) {
-      await this.compensate();
-
+      await this.compensate(compensations);
       throw error;
     }
   }
 
-  async compensate() {
-    for await (const compensation of this.compensations) {
+  private async compensate(compensations: Saga.CompensationFn[]) {
+    for (const compensation of compensations) {
       try {
         await compensation();
       } catch (error) {
@@ -30,4 +29,12 @@ export class Saga {
       }
     }
   }
+}
+
+export namespace Saga {
+  export type CompensationFn = () => Promise<void>;
+
+  export type Context = {
+    addCompensation: (fn: CompensationFn) => void;
+  };
 }
