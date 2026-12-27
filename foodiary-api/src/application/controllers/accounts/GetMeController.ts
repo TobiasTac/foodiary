@@ -18,7 +18,7 @@ export class GetMeController extends Controller<'private', GetMeController.Respo
     } = await this.getProfileAndGoalQuery.execute({ accountId });
 
     return {
-      statusCode: 201,
+      statusCode: 200,
       body: {
         profile,
         goal,
